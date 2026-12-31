@@ -149,7 +149,7 @@ export default function History({ profile }: { profile: CompanyProfile }) {
         })}
       </ul>
       {profile.invalidRecords.length > 0 && (
-        <p className="warn">{profile.invalidRecords.length} unreadable records are listed under data quality.</p>
+        <p className="warn">Rejected records ({profile.invalidRecords.length}) are not listed here; see data quality.</p>
       )}
     </section>
   );

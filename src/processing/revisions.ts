@@ -7,7 +7,7 @@ export type AccountsLogicalFiling = LogicalFiling & {
 
 export const isAccounts = (filing: LogicalFiling): filing is AccountsLogicalFiling => filing.raw.form === 'Accounts';
 
-const isMarkedRevised = (filing: LogicalFiling) => filing.raw.note?.trim().toLowerCase() === 'revised';
+const isMarkedRevised = (filing: LogicalFiling) => typeof filing.raw.note === 'string' && filing.raw.note.trim().toLowerCase() === 'revised';
 
 /**
  * Picks one set of accounts per financial year. With several filings, exactly one must be

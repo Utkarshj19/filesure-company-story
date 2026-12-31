@@ -15,3 +15,15 @@ describe('interface smoke test', () => {
     expect(html).toContain('Not comparable');
   });
 });
+
+describe('timeline milestones', () => {
+  it('renders each label as its own list item', () => {
+    expect(html).toMatch(/<ul class="milestones"><li class="tag gold">/);
+  });
+});
+
+describe('dataset controls', () => {
+  it('offers upload and both report formats', () => {
+    for (const text of ['Upload filing JSON', 'Sample company', '>JSON<', '>CSV<']) expect(html).toContain(text);
+  });
+});

@@ -67,10 +67,24 @@ export interface FilingRecord {
   financials: { revenueLakh: number; profitLakh: number } | null;
 }
 
+export type IssueCategory =
+  | 'missing-field'
+  | 'invalid-value'
+  | 'invalid-date'
+  | 'unsupported-type'
+  | 'malformed-record';
+
+export interface ValidationIssue {
+  category: IssueCategory;
+  detail: string;
+}
+
 export interface InvalidRecord {
   sourceIndex: number;
   raw: unknown;
+  /** Every issue, joined for display. */
   reason: string;
+  issues: ValidationIssue[];
 }
 
 /** One logical filing: all occurrences sharing an ID that agree with each other. */
@@ -151,6 +165,8 @@ export interface Finding {
   message: string;
   filingIds: string[];
   financialYears: string[];
+  /** Set for invalid records, which may have no usable ID. */
+  sourceIndex?: number;
 }
 
 export interface CompanyProfile {

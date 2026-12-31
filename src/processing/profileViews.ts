@@ -1,7 +1,7 @@
 /** Read-only views of a CompanyProfile for the interface. Figures come from the engine. */
 import { date, rupeesLakh } from './format';
 import { change } from './financials';
-import { financialYearLabel, financialYearStart, toLakh } from './normalize';
+import { FIRST_YEAR, financialYearLabel, financialYearStart, isObject, LAST_YEAR, toLakh } from './normalize';
 import type { CompanyProfile, FilingRecord, FinancialYearEntry, Finding, RawFiling } from './types';
 
 export type ReportedYear = Extract<FinancialYearEntry, { status: 'reported' }>;
@@ -46,7 +46,7 @@ export function companyStory(profile: CompanyProfile): Statement[] {
 
   for (const { raw, filedDate } of profile.filings) {
     if (raw.form === 'Incorporation') {
-      say(filedDate, `The company was incorporated on ${date(filedDate)}, with ${raw.directors.join(' and ')} as directors.`, [raw.id]);
+      say(filedDate, `The company was incorporated on ${date(filedDate)}${raw.directors.length ? `, with ${raw.directors.join(' and ')} as directors` : ''}.`, [raw.id]);
     } else if (raw.form === 'Share allotment') {
       say(filedDate, `A share allotment filed on ${date(filedDate)} reports ${rupeesLakh(toLakh(raw.raised_inr, 'rupees'))} raised.`, [raw.id]);
     }
@@ -68,8 +68,16 @@ export function companyStory(profile: CompanyProfile): Statement[] {
   for (const gap of profile.financialSeries.filter((e) => e.status !== 'reported')) {
     // Placed after the accounts for the year before the gap.
     const before = years.filter((y) => y.financialYear < gap.financialYear).at(-1);
-    const why = gap.status === 'missing' ? 'There are no accounts' : 'The accounts could not be resolved';
-    say(before ? filedOn(before.sourceFilingId) : '', `${why} for FY${gap.financialYear}, so that year is left blank.`, []);
+    const rejected = profile.invalidRecords.some(
+      ({ raw }) => isObject(raw) && raw.form === 'Accounts' && raw.financial_year === gap.financialYear,
+    );
+    let why = `The accounts could not be resolved for FY${gap.financialYear}`;
+    if (gap.status === 'missing') {
+      why = rejected
+        ? `There is no usable accounts filing for FY${gap.financialYear} because the submitted record was rejected in validation`
+        : `There are no accounts for FY${gap.financialYear}`;
+    }
+    say(before ? filedOn(before.sourceFilingId) : '', `${why}, so that year is left blank.`, []);
   }
 
   const latest = years.at(-1);
@@ -77,7 +85,9 @@ export function companyStory(profile: CompanyProfile): Statement[] {
     const caveat =
       latest.yoy.available && latest.yoy.involvesFlaggedValue
         ? ` The FY${latest.yoy.comparedWith} figures need verification, so no growth rate is drawn from them.`
-        : '';
+        : latest.needsVerification
+          ? ' These figures need verification.'
+          : '';
     say(filedOn(latest.sourceFilingId), `The latest accounts, FY${latest.financialYear}, report ${result(latest)}.${caveat}`, [latest.sourceFilingId]);
   }
 
@@ -127,7 +137,7 @@ export function timeline(profile: CompanyProfile): TimelineEvent[] {
   mark(years.find((y) => y.profitLakh > 0), 'First reported profit');
   mark(years.find((y) => y.profitLakh < 0), 'First reported loss');
   mark(
-    years.filter((y) => !y.needsVerification).sort((a, b) => b.revenueLakh - a.revenueLakh)[0],
+    [...years].sort((a, b) => b.revenueLakh - a.revenueLakh)[0],
     'Highest revenue in the data',
   );
   for (const y of years.filter((e) => e.needsVerification)) mark(y, 'Figures need verification');
@@ -149,16 +159,35 @@ export function timeline(profile: CompanyProfile): TimelineEvent[] {
     }));
 }
 
-/** Which years, between the first and last year mentioned, have accounts and annual returns. */
+/**
+ * Which years, between the first and last year mentioned, have accounts and annual returns.
+ * Rejected records are noted here but never used in any figure.
+ */
 export function filingCoverage(profile: CompanyProfile) {
-  const starts = profile.records.flatMap((r) => (r.raw.financial_year ? [financialYearStart(r.raw.financial_year)!] : []));
+  // A rejected record can only be placed in a year if its form and year are themselves readable.
+  const rejected = profile.invalidRecords.flatMap(({ raw }) => {
+    if (!isObject(raw) || (raw.form !== 'Accounts' && raw.form !== 'Annual return')) return [];
+    const start = typeof raw.financial_year === 'string' ? financialYearStart(raw.financial_year) : null;
+    return start !== null && start >= FIRST_YEAR && start <= LAST_YEAR ? [{ form: raw.form, start }] : [];
+  });
+  const starts = [
+    ...profile.records.flatMap((r) => (r.raw.financial_year ? [financialYearStart(r.raw.financial_year)!] : [])),
+    ...rejected.map((r) => r.start),
+  ];
   if (!starts.length) return [];
   const first = Math.min(...starts);
   return Array.from({ length: Math.max(...starts) - first + 1 }, (_, i) => {
     const financialYear = financialYearLabel(first + i);
     const ids = (form: RawFiling['form']) =>
       profile.filings.filter((f) => f.raw.form === form && f.raw.financial_year === financialYear).map((f) => f.raw.id);
-    return { financialYear, accounts: ids('Accounts'), annualReturns: ids('Annual return') };
+    const wasRejected = (form: RawFiling['form']) => rejected.some((r) => r.form === form && r.start === first + i);
+    return {
+      financialYear,
+      accounts: ids('Accounts'),
+      annualReturns: ids('Annual return'),
+      accountsRejected: wasRejected('Accounts'),
+      annualReturnRejected: wasRejected('Annual return'),
+    };
   });
 }
 

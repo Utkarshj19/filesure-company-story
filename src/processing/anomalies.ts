@@ -54,7 +54,7 @@ export function findUnusualMovements(series: FinancialYearEntry[]): Finding[] {
         [current],
         `FY${current.financialYear} revenue (₹${current.revenueLakh} lakh) is at least ${UNUSUAL_FACTOR}x ` +
           `${direction === 1 ? 'above' : 'below'} both FY${before.financialYear} and FY${after.financialYear}. ` +
-          `Margins: ${before.marginPercent}%, ${current.marginPercent}%, ${after.marginPercent}%. ` +
+          `Margins: ${[before, current, after].map((y) => (y.marginPercent === null ? 'n/a' : `${y.marginPercent}%`)).join(', ')}. ` +
           `Verify the reported amount and unit; values are kept as filed.`,
       ),
     );
