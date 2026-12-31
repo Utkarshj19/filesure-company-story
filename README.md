@@ -2,7 +2,7 @@
 
 Take-home assignment for FileSure: a company profile for **Tarangini Packaging Private Limited**, built from a synthetic dataset (the company and every figure are made up).
 
-**Status:** processing engine and tests are complete. The profile interface is not built yet.
+A single-page company profile with an overview, financial performance, timeline, data quality notes, filing history and a download of the original JSON.
 
 ## Setup
 
@@ -11,7 +11,7 @@ Needs Node.js 22.12 or newer.
 ```bash
 npm install
 npm test          # run the Vitest suite once
-npm run dev       # start the placeholder page
+npm run dev       # start the app
 npm run build     # type-check and build
 ```
 
@@ -27,11 +27,22 @@ src/processing/
   financials.ts            series, margins, year-over-year
   anomalies.ts             missing years, unusual movements, loan chronology
   processFilings.ts        single entry point returning a CompanyProfile
-src/App.tsx                placeholder
+  profileViews.ts          story, timeline, coverage and evidence for the UI
+  format.ts                amounts, percentages, dates
+src/components/            one component per section, display only
+src/styles/global.css
 tests/
 ```
 
 The processing code is plain TypeScript with no React imports. The UI should call `processFilings` and only display its result. The JSON is imported from `data/`, so there is no second copy to drift.
+
+## Interface decisions
+
+- Each figure carries its filing ID, which opens the original record.
+- Charts are bars with no trend line, so no line runs through the gap or the doubtful year.
+- Percentage changes that involve a flagged year are shown as "Not comparable".
+- The download is a byte-for-byte copy of `data/filings.json`.
+- Fonts are bundled, so the app makes no third-party requests.
 
 ## Processing rules
 
