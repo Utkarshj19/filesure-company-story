@@ -8,9 +8,10 @@ import type { CompanyProfile, DuplicateGroup, Finding, InvalidRecord, Revision, 
 const invalidFinding = ({ sourceIndex, reason }: InvalidRecord): Finding => ({
   type: 'invalid-record',
   severity: 'verify',
-  message: `Record at position ${sourceIndex} was not used: ${reason}.`,
+  message: `Record at position ${sourceIndex + 1} was not used: ${reason}.`,
   filingIds: [],
   financialYears: [],
+  sourceIndex,
 });
 
 const duplicateFinding = ({ id, kind, occurrences, differingFields }: DuplicateGroup): Finding => ({
@@ -83,7 +84,17 @@ export function processFilings(dataset: unknown): CompanyProfile {
       ...duplicates.map(duplicateFinding),
       ...revisions.map(revisionFinding),
       ...unresolved.map(unresolvedFinding),
-      ...findMissingYears(series),
+      // Say so when the gap may be our own rejection rather than an absent filing.
+      ...findMissingYears(series).map((finding) =>
+        invalidRecords.some(
+          ({ raw }) => isObject(raw) && raw.form === 'Accounts' && raw.financial_year === finding.financialYears[0],
+        )
+          ? {
+              ...finding,
+              message: `No usable Accounts filing for FY${finding.financialYears[0]}: a record for that year was rejected in validation.`,
+            }
+          : finding,
+      ),
       ...movements,
       ...findLoanChronology(filings),
     ],

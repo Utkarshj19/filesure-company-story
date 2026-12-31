@@ -35,11 +35,15 @@ export default function Timeline({ profile }: { profile: CompanyProfile }) {
                   {e.title} <FilingRef id={e.id} />
                 </h3>
                 <p>{e.detail}</p>
-                {e.notes.map((note) => (
-                  <span key={note} className="tag gold">
-                    {note}
-                  </span>
-                ))}
+                {e.notes.length > 0 && (
+                  <ul className="milestones">
+                    {e.notes.map((note) => (
+                      <li key={note} className="tag gold">
+                        {note}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </li>
           ))}

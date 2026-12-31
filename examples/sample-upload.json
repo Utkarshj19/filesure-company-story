@@ -1,0 +1,18 @@
+{
+  "note": "Made-up data for trying the upload. Some records are deliberately broken.",
+  "company": "Example Components Private Limited",
+  "filings": [
+    { "id": "E001", "form": "Incorporation", "filed": "2018-04-05", "financial_year": null, "directors": ["Asha Menon", "Ravi Das"], "capital_inr": 500000 },
+    { "id": "E002", "form": "Accounts", "filed": "2019-10-20", "financial_year": "2018-19", "unit": "lakhs", "revenue": 52.5, "profit": -4.2 },
+    { "id": "E003", "form": "Accounts", "filed": "30/10/2020", "financial_year": "2019-20", "unit": "rupees", "revenue": 8800000, "profit": 310000 },
+    { "id": "E003", "form": "Accounts", "filed": "2020-10-30", "financial_year": "2019-20", "unit": "lakhs", "revenue": 88, "profit": 3.1 },
+    { "id": "E004", "form": "Accounts", "filed": "2022-10-18", "financial_year": "2021-22", "unit": "crores", "revenue": 1.6, "profit": 0.11 },
+    { "id": "E005", "form": "Accounts", "filed": "2023-10-22", "financial_year": "2022-23", "unit": "lakhs", "revenue": 1980, "profit": 14 },
+    { "id": "E006", "form": "Accounts", "filed": "2024-10-19", "financial_year": "2023-24", "unit": "lakhs", "revenue": 184, "profit": 13.5 },
+    { "id": "E007", "form": "Loan repaid", "filed": "2021-03-02", "financial_year": null, "lender": "Example Bank", "amount_inr": 2500000 },
+    { "id": "E008", "form": "Accounts", "filed": "31/02/2021", "financial_year": "2020-21", "unit": "lakhs", "revenue": 120, "profit": 6 },
+    { "id": "E009", "form": "Charge modified", "filed": "2022-01-10", "financial_year": null },
+    { "id": "E010", "form": "Director joined", "filed": "2022-05-01", "financial_year": null },
+    "not a record"
+  ]
+}

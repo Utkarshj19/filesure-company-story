@@ -22,6 +22,7 @@ body {
   color: var(--ink);
   font: 1.0625rem/1.55 var(--sans);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
 }
 h1, h2, h3 { font-family: var(--serif); line-height: 1.2; font-weight: 600; margin: 0 0 0.6rem; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); max-width: 30ch; }
@@ -112,16 +113,17 @@ button, select, input { font: inherit; color: inherit; }
 .toggle button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
 
 .timeline { list-style: none; padding: 0; margin: 0; }
-.timeline li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); }
+.timeline > li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); }
 .timeline time { color: var(--muted); padding-top: 0.05rem; }
-.timeline li > div { position: relative; border-left: 1px solid var(--ink); padding: 0 0 1.5rem 1.5rem; }
-.timeline li > div::before {
+.timeline > li > div { position: relative; border-left: 1px solid var(--ink); padding: 0 0 1.5rem 1.5rem; }
+.timeline > li > div::before {
   content: ''; position: absolute; left: -6px; top: 0.4rem; width: 11px; height: 11px;
   border-radius: 50%; background: var(--ink);
 }
-.timeline li.accounts > div::before { background: var(--paper); border: 2px solid var(--green); }
+.timeline > li.accounts > div::before { background: var(--paper); border: 2px solid var(--green); }
 .timeline h3, .timeline p { margin-bottom: 0.2rem; }
-.timeline .tag { margin: 0 0.4rem 0 0; white-space: normal; }
+.milestones { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0.3rem 0 0; }
+.timeline .tag { margin: 0; white-space: normal; }
 
 .finding { background: var(--sheet); border: 1px solid var(--rule); padding: 1.25rem; margin-bottom: 1rem; }
 .finding.verify { border-top: 3px solid var(--gold); }
@@ -148,7 +150,35 @@ summary { cursor: pointer; color: var(--green); font-weight: 600; margin-bottom:
 pre { background: var(--paper); border: 1px solid var(--rule); padding: 0.75rem; overflow-x: auto; font-size: 0.85rem; }
 .empty { padding: 1.5rem; border: 1px dashed var(--rule); }
 
+.datasets { padding-top: 1rem; }
+.dataset-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.dataset-bar .toggle { margin: 0; max-width: 100%; }
+.dataset-bar .toggle button { max-width: 100%; overflow-wrap: anywhere; }
+.upload { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 600; max-width: 100%; }
+.upload input { font-size: 0.85rem; font-weight: 400; max-width: 100%; }
+.exports { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-left: auto; }
+.exports button, .actions button, .investigate {
+  background: var(--sheet); border: 1px solid var(--ink); border-radius: 3px; padding: 0.2rem 0.8rem; cursor: pointer;
+}
+button.download { background: none; font: inherit; font-size: 0.95rem; cursor: pointer; }
+.small { font-size: 0.85rem; margin-top: 0.4rem; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin: 0 0 0.8rem; }
+.counts dt { color: var(--muted); font-size: 0.9rem; }
+.counts dd { margin: 0; font: 600 1.4rem var(--serif); }
+.issue-counts { columns: 2 14rem; padding-left: 1.2rem; }
+.actions { display: flex; gap: 0.6rem; margin-top: 0.8rem; }
+.actions .primary { background: var(--ink); color: #fff; }
+.actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+.finding-toggle { background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; }
+.investigate { margin-bottom: 0.2rem; }
+.investigation { border-top: 1px solid var(--rule); margin-top: 0.8rem; padding-top: 0.8rem; }
+.investigation h4 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.investigation > ul { margin-top: 0; }
+.evidence details { grid-column: 2 / -1; }
+
 @media (max-width: 800px) {
+  .exports { margin-left: 0; }
+  .evidence details { grid-column: auto; }
   html { scroll-padding-top: 7rem; }
   .topbar { justify-content: space-between; column-gap: 0.75rem; }
   .topbar .download { font-size: 0.85rem; padding: 0.2rem 0.5rem; }
@@ -157,7 +187,7 @@ pre { background: var(--paper); border: 1px solid var(--rule); padding: 0.75rem;
   .split, .charts { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .metrics { grid-template-columns: 1fr 1fr; }
   .metrics dd { font-size: 1.3rem; }
-  .timeline li { grid-template-columns: minmax(0, 1fr); }
+  .timeline > li { grid-template-columns: minmax(0, 1fr); }
   .timeline time { border-left: 1px solid var(--ink); padding-left: 1.5rem; font-size: 0.9rem; }
   .row { grid-template-columns: 4.5rem 1fr auto; gap: 0.2rem 0.75rem; }
   .row > :nth-child(4) { grid-column: 2; }

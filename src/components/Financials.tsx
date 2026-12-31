@@ -61,7 +61,7 @@ function Chart({ series, metric, title, color }: { series: FinancialYearEntry[];
           <XAxis
             dataKey="financialYear"
             tickFormatter={(label: string) => label.slice(2)}
-            interval={0}
+            interval={series.length > 12 ? 'preserveStartEnd' : 0}
             tickLine={false}
             tick={{ fontSize: 11 }}
           />
@@ -155,7 +155,9 @@ export default function Financials({ profile }: { profile: CompanyProfile }) {
                     <tr key={e.financialYear} className="gap">
                       <th scope="row">FY{e.financialYear}</th>
                       <td colSpan={6}>
-                        {e.status === 'missing' ? 'No accounts filing in the supplied data' : 'Conflicting filings; no figure chosen'}
+                        {e.status === 'missing' ? profile.invalidRecords.length
+                          ? 'No usable accounts filing (see rejected records)'
+                          : 'No accounts filing in the supplied data' : 'Conflicting filings; no figure chosen'}
                       </td>
                     </tr>
                   ),
